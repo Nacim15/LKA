@@ -1,0 +1,115 @@
+[DOCUMENT]
+TITLE: Lane Keeping Assist - Requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: SingleChoice(Test, Analysis, Inspection, Demonstration)
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+
+[[SECTION]]
+TITLE: Stakeholder need
+
+[REQUIREMENT]
+UID: LKA-STK-001
+TITLE: Lane keeping assistance
+STATEMENT: >>>
+As a driver, I want assistance in avoiding unintended lane departures while retaining control of the vehicle.
+<<<
+RATIONALE: Support the driver during unintended lane departures.
+VERIFICATION: Demonstration
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: System requirements
+
+[REQUIREMENT]
+UID: LKA-SYS-001
+TITLE: System activation
+STATEMENT: >>>
+When the driver switches the LKA on while it is off, the LKA shall enter the Standby state within 100 ms.
+<<<
+RATIONALE: Enable assistance on driver request; the response time is to be confirmed.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-STK-001
+
+[REQUIREMENT]
+UID: LKA-SYS-002
+TITLE: Lane marking detection
+STATEMENT: >>>
+While the LKA is enabled and vehicle speed is above 60 km/h, the LKA shall detect at least one clearly visible lane marking within 500 ms of these conditions being met.
+<<<
+RATIONALE: Lane information is needed for departure evaluation. The speed threshold comes from the state machine; the detection time and test visibility conditions are to be confirmed.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-STK-001
+
+[REQUIREMENT]
+UID: LKA-SYS-003
+TITLE: Lane departure evaluation
+STATEMENT: >>>
+While the LKA is enabled, vehicle speed is above 60 km/h and valid lane marking information is available, the LKA shall update the predicted time to line crossing (TLC) at least once every 100 ms.
+<<<
+RATIONALE: Determine the risk of a lane departure continuously. The update interval is to be confirmed.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-STK-001
+
+[REQUIREMENT]
+UID: LKA-SYS-004
+TITLE: Driver warning
+STATEMENT: >>>
+While the LKA is enabled, vehicle speed is above 60 km/h, valid lane marking information is available and the turn signal is off, when the predicted TLC is below 1.0 s, the LKA shall display a lane departure warning within 100 ms.
+<<<
+RATIONALE: Warn the driver before the steering intervention threshold. The warning threshold and response time are to be confirmed.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-STK-001
+
+[REQUIREMENT]
+UID: LKA-SYS-005
+TITLE: Corrective steering torque
+STATEMENT: >>>
+While the LKA is enabled, vehicle speed is above 60 km/h, valid lane marking information is available and the turn signal is off, when the predicted TLC is below 0.5 s, the LKA shall request a corrective steering torque with magnitude greater than 0 Nm and at most 3 Nm toward the lane interior within 100 ms.
+<<<
+RATIONALE: Assist the driver without excessive steering intervention. The TLC threshold follows the model and the torque limit follows the lecture example; these values and the response time are to be confirmed.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-STK-001
+
+[REQUIREMENT]
+UID: LKA-SYS-006
+TITLE: System deactivation
+STATEMENT: >>>
+If the driver switches the LKA off, vehicle speed is at or below 60 km/h, valid lane marking information is lost, or the turn signal is activated, then the LKA shall set its corrective steering torque request to 0 Nm within 100 ms.
+<<<
+RATIONALE: Prevent continued steering assistance outside the defined activation conditions. The response time and added inhibition conditions are to be confirmed.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-STK-001
+
+[[/SECTION]]
