@@ -1,0 +1,54 @@
+[DOCUMENT]
+TITLE: LKA Unit Requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[[SECTION]]
+TITLE: LKADomainECU_Units
+
+[REQUIREMENT]
+UID: LKA-UNIT-001
+TITLE: Evaluate Time to Line Crossing Function
+STATEMENT: >>>
+The function evaluate_tlc(lateral_offset_m, lateral_velocity_mps, lane_valid) shall return 99.0 if not lane_valid or lateral_velocity_mps <= 0.0, otherwise return max(lateral_offset_m, 0.0) / lateral_velocity_mps.
+<<<
+RATIONALE: Exact unit behavior for EvaluateLaneDeparture allocated to LKADomainECU in LKA-SW-005.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SW-005
+- TYPE: Parent
+  VALUE: LKA-SYS-008
+
+[REQUIREMENT]
+UID: LKA-UNIT-002
+TITLE: Compute Corrective Steering Torque Function
+STATEMENT: >>>
+The function compute_steering_torque(lka_state, predicted_tlc_s, departure_side, turn_signal_active, kp=1.5, max_torque_nm=3.0) shall return 0.0 if lka_state != "Intervention" or turn_signal_active or predicted_tlc_s >= 0.5 or departure_side == "NONE", otherwise compute magnitude = min(kp * (0.5 - max(predicted_tlc_s, 0.0)) / 0.5, max_torque_nm) and return +magnitude for "RIGHT" departure (steer left) or -magnitude for "LEFT" departure (steer right).
+<<<
+RATIONALE: Exact unit behavior for ComputeSteeringTorque allocated to LKADomainECU in LKA-SW-005, bounding torque within +/- 3.0 Nm per LKA-SYS-011.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SW-005
+- TYPE: Parent
+  VALUE: LKA-SYS-011
+
+[REQUIREMENT]
+UID: LKA-UNIT-003
+TITLE: Supervise LKA State Transition Function
+STATEMENT: >>>
+The function update_lka_state(current_state, switch_on, speed_kmh, lane_valid, predicted_tlc_s, turn_signal_active, driver_torque_nm, fault_active) shall return "Fault" if fault_active and current_state != "Off", "Off" if not switch_on, "Standby" if speed_kmh <= 60.0 or not lane_valid, "Intervention" if predicted_tlc_s < 0.5 and not turn_signal_active and abs(driver_torque_nm) <= 4.0, and "Active" otherwise.
+<<<
+RATIONALE: Exact state transition logic for SuperviseActivationAndOverride allocated to LKADomainECU in LKA-SW-005, matching the LKA behaviour state machine and LKA-SYS-021 through LKA-SYS-025.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SW-005
+- TYPE: Parent
+  VALUE: LKA-SYS-023
+- TYPE: Parent
+  VALUE: LKA-SYS-024
+
+[[/SECTION]]

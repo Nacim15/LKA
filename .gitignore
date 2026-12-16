@@ -1,0 +1,6 @@
+lkaenv/
+.venv/
+output/
+sdoc2gaphor.log
+sdoc2gaphor_backups/
+__pycache__/

@@ -1,0 +1,283 @@
+[DOCUMENT]
+TITLE: LKA Component Requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[[SECTION]]
+TITLE: FrontCameraModule
+
+[REQUIREMENT]
+UID: LKA-HW-001
+TITLE: Camera Image Acquisition and Lane Detection Latency
+STATEMENT: >>>
+The FrontCameraModule shall capture windshield video frames, execute lane boundary detection, and transmit CAN-FD message LaneDataMsg within 35.0 ms of image exposure.
+<<<
+RATIONALE: Allocates 35.0 ms perception share of the 100 ms end-to-end latency budget derived from LKA-SYS-001 and LKA-SYS-026.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-001
+- TYPE: Parent
+  VALUE: LKA-SYS-026
+
+[REQUIREMENT]
+UID: LKA-SW-001
+TITLE: LaneDataMsg CAN-FD E2E Transmission
+STATEMENT: >>>
+The FrontCameraModule shall transmit LaneDataMsg containing lateralOffset, headingAngle, curvature, and laneValid on CAN-FD at 25 Hz (every 40 ms) with a 4-bit alive counter and 8-bit CRC checksum.
+<<<
+RATIONALE: Realizes logical flow laneGeometry on CAN-FD with E2E protection per LKA-SYS-002.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-002
+
+[REQUIREMENT]
+UID: LKA-HW-002
+TITLE: Front Camera Operating Temperature and Calibration Diagnostics
+STATEMENT: >>>
+The FrontCameraModule shall operate continuously across -40 degC to +85 degC ambient temperature and report lens blockage, thermal derating, and extrinsic calibration DTCs via UDS diagnostics within 100 ms.
+<<<
+RATIONALE: Supports degraded-visibility detection and workshop camera calibration diagnostics.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-005
+- TYPE: Parent
+  VALUE: LKA-STK-006
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: WheelSpeedSensorUnit
+
+[REQUIREMENT]
+UID: LKA-HW-003
+TITLE: Wheel Speed Sampling and Broadcast Rate
+STATEMENT: >>>
+The WheelSpeedSensorUnit shall measure wheel rotational speeds and publish VehicleSpeedMsg on CAN-FD at 100 Hz (every 10 ms) with resolution at least 0.1 km/h.
+<<<
+RATIONALE: Provides low-latency vehicle speed telemetry for the 60 km/h activation guard and TLC calculation.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-006
+- TYPE: Parent
+  VALUE: LKA-SYS-022
+
+[REQUIREMENT]
+UID: LKA-HW-004
+TITLE: VehicleSpeedMsg E2E Protection
+STATEMENT: >>>
+The WheelSpeedSensorUnit shall protect every VehicleSpeedMsg CAN-FD frame with a 4-bit alive counter, 8-bit CRC checksum, and sensor plausibility quality flag.
+<<<
+RATIONALE: Prevents corrupted speed signals from falsely enabling LKA below 60 km/h.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-023
+
+[REQUIREMENT]
+UID: LKA-HW-005
+TITLE: Wheel Speed Sensor Startup and Fault Reporting
+STATEMENT: >>>
+The WheelSpeedSensorUnit shall complete power-on self-test within 100 ms of ignition-on and set the speed quality flag to INVALID within 20 ms of any open-circuit or short-circuit wheel sensor fault.
+<<<
+RATIONALE: Enables fast fault detection for fail-safe deactivation and workshop diagnostics.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-025
+- TYPE: Parent
+  VALUE: LKA-STK-006
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: BodyGatewayECU
+
+[REQUIREMENT]
+UID: LKA-SW-002
+TITLE: Turn Signal and Cockpit Switch Forwarding Latency
+STATEMENT: >>>
+The BodyGatewayECU shall forward LKA cockpit switch state and left/right turn signal status in VehicleSignalsMsg on CAN-FD at 50 Hz (every 20 ms) with end-to-end gateway routing delay below 5.0 ms.
+<<<
+RATIONALE: Ensures driver turn-signal inhibition and cockpit switch commands reach LKADomainECU within the 100 ms system budget.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-021
+- TYPE: Parent
+  VALUE: LKA-SYS-023
+
+[REQUIREMENT]
+UID: LKA-SW-003
+TITLE: VehicleSignalsMsg E2E Protection
+STATEMENT: >>>
+The BodyGatewayECU shall transmit VehicleSignalsMsg on CAN-FD protected by a 4-bit alive counter and 8-bit CRC checksum.
+<<<
+RATIONALE: Protects turn-signal and switch status frames against CAN-FD message corruption.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-019
+
+[REQUIREMENT]
+UID: LKA-SW-004
+TITLE: Diagnostic DoIP/UDS Routing and Secure Flashing Gateway
+STATEMENT: >>>
+The BodyGatewayECU shall route UDS diagnostic requests and cryptographically signed firmware update packages between the OBD-II diagnostic connector and LKADomainECU with SHA-256 signature verification.
+<<<
+RATIONALE: Realizes service technician diagnostic access and secure OTA/workshop software updates.
+VERIFICATION: Demonstration
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-STK-006
+- TYPE: Parent
+  VALUE: LKA-STK-007
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: LKADomainECU
+
+[REQUIREMENT]
+UID: LKA-SW-005
+TITLE: Domain ECU TLC and Steering Torque Cycle Time
+STATEMENT: >>>
+The LKADomainECU software partitions for EvaluateLaneDeparture, ComputeSteeringTorque, and SuperviseActivationAndOverride shall compute steeringTorqueReq within 10.0 ms of receiving LaneDataMsg.
+<<<
+RATIONALE: Allocates 10.0 ms Domain ECU execution share (including 2.0 ms CAN-FD input and 1.5 ms CAN-FD output) of the 100 ms budget from LKA-SYS-006, LKA-SYS-011, and LKA-SYS-026.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-006
+- TYPE: Parent
+  VALUE: LKA-SYS-011
+- TYPE: Parent
+  VALUE: LKA-SYS-026
+
+[REQUIREMENT]
+UID: LKA-SW-006
+TITLE: SteeringTorqueCmd CAN-FD Transmission
+STATEMENT: >>>
+The LKADomainECU shall transmit SteeringTorqueCmd on CAN-FD every 10 ms (100 Hz) within 1.5 ms of torque calculation completion, protected by a 4-bit alive counter and 8-bit CRC checksum.
+<<<
+RATIONALE: Realizes logical flow steeringTorqueReq on Option C CAN-FD bus and allocates 1.5 ms network share of the 100 ms budget from LKA-SYS-012 and LKA-SYS-026.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-012
+- TYPE: Parent
+  VALUE: LKA-SYS-026
+
+[REQUIREMENT]
+UID: LKA-SW-007
+TITLE: ASIL-D Partition Isolation on Domain ECU
+STATEMENT: >>>
+The LKADomainECU shall execute ComputeSteeringTorque and SuperviseActivationAndOverride on an ASIL-D lockstep core with hardware memory and timing isolation from non-safety HMI partitions.
+<<<
+RATIONALE: Preserves functional safety independence required for UN ECE R79 steering control.
+VERIFICATION: Inspection
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-015
+- TYPE: Parent
+  VALUE: LKA-SYS-025
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: EPSActuator
+
+[REQUIREMENT]
+UID: LKA-HW-006
+TITLE: EPS Steering Torque Build-Up Response Time
+STATEMENT: >>>
+When the EPSActuator receives a valid SteeringTorqueCmd on CAN-FD, it shall deliver 90% of the commanded assist torque at the steering column within 15.0 ms.
+<<<
+RATIONALE: Allocates 15.0 ms actuator share of the 100 ms budget (35.0 + 2.0 + 10.0 + 1.5 + 15.0 = 63.5 ms total, leaving 36.5 ms margin) derived from LKA-SYS-011 and LKA-SYS-026.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-011
+- TYPE: Parent
+  VALUE: LKA-SYS-026
+
+[REQUIREMENT]
+UID: LKA-SW-008
+TITLE: EPS Command Watchdog and Override Torque Monitoring
+STATEMENT: >>>
+If SteeringTorqueCmd is missing or fails CRC validation for 2 consecutive cycles (20 ms), or if measured torsion-bar handwheel torque exceeds 4.0 Nm, then the EPSActuator software shall ramp LKA assist torque to 0.0 Nm within 20 ms.
+<<<
+RATIONALE: Hardware/software enforcement of driver override and communication timeout fail-safe.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-024
+- TYPE: Parent
+  VALUE: LKA-SYS-025
+
+[REQUIREMENT]
+UID: LKA-HW-007
+TITLE: EPS Hardware Torque Clamp and Passive Fallback
+STATEMENT: >>>
+The EPSActuator firmware shall clamp any external LKA torque request to +/- 3.0 Nm and revert to unassisted manual steering without mechanical binding upon any internal inverter or motor phase fault.
+<<<
+RATIONALE: Independent hardware-level torque bound and UN ECE R79 fail-operational/fail-safe guarantee.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-014
+- TYPE: Parent
+  VALUE: LKA-STK-009
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: InstrumentClusterHMI
+
+[REQUIREMENT]
+UID: LKA-SW-009
+TITLE: Cluster Visual and Audible Warning Latency
+STATEMENT: >>>
+When the InstrumentClusterHMI receives LkaHmiStatus on CAN-FD with warningActive set to TRUE, it shall render the lane departure warning icon and trigger the acoustic chime within 40 ms.
+<<<
+RATIONALE: Ensures total warning presentation stays well within the 100 ms system warning deadline.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-016
+- TYPE: Parent
+  VALUE: LKA-SYS-017
+
+[REQUIREMENT]
+UID: LKA-SW-010
+TITLE: Five-State LKA Tell-Tale Rendering
+STATEMENT: >>>
+The InstrumentClusterHMI shall display distinct color-coded tell-tale icons for Off (hidden), Standby (grey), Active (green), Intervention (pulsing blue/green), and Fault (amber with text alert) within 50 ms of receiving updated stateEnum.
+<<<
+RATIONALE: Realizes the 5-state driver HMI display requirement from LKA-SYS-018.
+VERIFICATION: Demonstration
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-018
+- TYPE: Parent
+  VALUE: LKA-SYS-020
+
+[REQUIREMENT]
+UID: LKA-SW-011
+TITLE: HMI Status Message Timeout Fallback
+STATEMENT: >>>
+If LkaHmiStatus is not received on CAN-FD for more than 150 ms while ignition is on, then the InstrumentClusterHMI shall display the amber LKA unavailable indicator and log a communication DTC.
+<<<
+RATIONALE: Prevents stale green Active indication if the Domain ECU stops transmitting.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-020
+- TYPE: Parent
+  VALUE: LKA-STK-006
+
+[[/SECTION]]

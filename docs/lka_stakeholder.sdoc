@@ -1,0 +1,106 @@
+[DOCUMENT]
+TITLE: LKA Stakeholder Requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[[SECTION]]
+TITLE: Driver
+
+[REQUIREMENT]
+UID: LKA-STK-001
+TITLE: Corrective Steering Assistance
+STATEMENT: >>>
+As a driver, I want the vehicle to apply gentle corrective steering torque up to 3.0 Nm toward the lane center when I drift toward a lane marking without signaling, so that unintended lane departures are prevented while I retain steering control.
+<<<
+RATIONALE: Core lane-keeping assistance use case with measurable torque upper bound ensuring the driver can easily overpower the intervention.
+VERIFICATION: Demonstration
+
+[REQUIREMENT]
+UID: LKA-STK-002
+TITLE: Enable and Disable LKA System
+STATEMENT: >>>
+As a driver, I want to turn the Lane Keeping Assist system on or off via a dedicated switch or HMI menu within 100 ms, so that I have full authority over when assistance is active.
+<<<
+RATIONALE: Covers the Enable / disable LKA use case from the Use Case Diagram.
+VERIFICATION: Demonstration
+
+[REQUIREMENT]
+UID: LKA-STK-003
+TITLE: Unintended Lane Departure Warning
+STATEMENT: >>>
+As a driver, I want to receive a clear visual and audible warning at least 0.5 s before steering intervention when approaching a lane boundary, so that I have time to correct my steering manually.
+<<<
+RATIONALE: Covers the Warn driver use case, giving the driver a warning window (TLC < 1.0 s) prior to steering torque intervention (TLC < 0.5 s).
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: LKA-STK-004
+TITLE: Immediate Driver Steering Override
+STATEMENT: >>>
+As a driver, I want my manual steering input above 3.5 Nm or turn-signal activation to immediately override corrective steering torque within 50 ms, so that I can change lanes or avoid obstacles unobstructed.
+<<<
+RATIONALE: Covers the Override steering assistance use case and prevents the system from fighting intentional driver maneuvers.
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: LKA-STK-005
+TITLE: Clear System State and Availability Feedback
+STATEMENT: >>>
+As a driver, I want clear instrument cluster indicators showing whether LKA is off, standby, active, intervening, or faulted, so that I always know whether lane tracking is available.
+<<<
+RATIONALE: Prevents mode confusion when road markings fade or vehicle speed drops below the 60 km/h activation threshold.
+VERIFICATION: Demonstration
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Service Technician
+
+[REQUIREMENT]
+UID: LKA-STK-006
+TITLE: LKA Fault Diagnostics and Calibration Readout
+STATEMENT: >>>
+As a service technician, I want to read diagnostic trouble codes (DTCs), camera alignment status, and live sensor/torque signals over UDS diagnostics, so that I can isolate faults and verify camera calibration after windshield service.
+<<<
+RATIONALE: Covers the Diagnose system faults use case from the Use Case Diagram.
+VERIFICATION: Demonstration
+
+[REQUIREMENT]
+UID: LKA-STK-007
+TITLE: Secure LKA Software Reflashing
+STATEMENT: >>>
+As a service technician, I want to update LKA controller and camera firmware over a signed diagnostic/OTA flashing procedure with rollback protection, so that software fixes can be deployed safely in the workshop.
+<<<
+RATIONALE: Covers the Update system software use case from the Use Case Diagram.
+VERIFICATION: Demonstration
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: OEM Vehicle Engineering
+
+[REQUIREMENT]
+UID: LKA-STK-008
+TITLE: Lateral Comfort and ASIL-D Functional Safety
+STATEMENT: >>>
+As an OEM vehicle engineer, I want LKA steering torque rate-limited to prevent abrupt lateral jerk while isolating steering torque commands to ASIL-D integrity, so that vehicle comfort and ISO 26262 safety goals are met.
+<<<
+RATIONALE: OEM engineering constraint balancing smooth lateral guidance with functional safety against unintended steering.
+VERIFICATION: Analysis
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Regulatory Authority
+
+[REQUIREMENT]
+UID: LKA-STK-009
+TITLE: UN ECE R79 Steering Assistance Compliance
+STATEMENT: >>>
+As a regulatory authority, I want the LKA system to limit maximum lateral acceleration, alert the driver on system faults, and fail-safe to 0 Nm steering torque upon loss of lane tracking or sensor fault, so that the vehicle complies with UN ECE R79.
+<<<
+RATIONALE: Homologation requirement governing Automatically Commanded Steering Functions (ACSF Category B1 / Corrective Steering Function).
+VERIFICATION: Test
+
+[[/SECTION]]
