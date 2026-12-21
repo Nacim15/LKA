@@ -17,7 +17,9 @@ RATIONALE: Establishes deterministic initial lane acquisition time for entry int
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-008
+  VALUE: LKA-STK-001
+- TYPE: Parent
+  VALUE: LKA-STK-003
 
 [REQUIREMENT]
 UID: LKA-SYS-002
@@ -28,6 +30,8 @@ The DetectLaneMarkings block shall output laneGeometry (lateralOffset in m, head
 RATIONALE: Defines the outgoing IBD flow laneGeometry with 40 ms maximum frame period to support 35 ms camera processing budget.
 VERIFICATION: Test
 RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-STK-001
 - TYPE: Parent
   VALUE: LKA-STK-003
 
@@ -41,7 +45,9 @@ RATIONALE: Ensures accurate Time to Line Crossing calculation without false warn
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-002
+  VALUE: LKA-STK-001
+- TYPE: Parent
+  VALUE: LKA-STK-003
 
 [REQUIREMENT]
 UID: LKA-SYS-004
@@ -53,7 +59,7 @@ RATIONALE: Covers standard European highway and rural road lane widths per UN EC
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-008
+  VALUE: LKA-STK-001
 
 [REQUIREMENT]
 UID: LKA-SYS-005
@@ -65,7 +71,7 @@ RATIONALE: Unwanted-behavior safety requirement preventing steering intervention
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-008
+  VALUE: LKA-STK-009
 
 [[/SECTION]]
 
@@ -82,7 +88,9 @@ RATIONALE: Guarantees fresh trajectory prediction every 20 ms, well inside the 1
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-002
+  VALUE: LKA-STK-001
+- TYPE: Parent
+  VALUE: LKA-STK-003
 
 [REQUIREMENT]
 UID: LKA-SYS-007
@@ -93,6 +101,8 @@ The EvaluateLaneDeparture block shall output predictedTLC (s) and departureSide 
 RATIONALE: Defines the outgoing IBD flows predictedTLC and departureSide with consistent units.
 VERIFICATION: Test
 RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-STK-001
 - TYPE: Parent
   VALUE: LKA-STK-003
 
@@ -106,7 +116,9 @@ RATIONALE: Ensures predictable warning (1.0 s) and intervention (0.5 s) trigger 
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-002
+  VALUE: LKA-STK-001
+- TYPE: Parent
+  VALUE: LKA-STK-003
 
 [REQUIREMENT]
 UID: LKA-SYS-009
@@ -130,7 +142,7 @@ RATIONALE: Provides 0.05 s hysteresis margin on the Intervention-to-Active state
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-003
+  VALUE: LKA-STK-001
 
 [[/SECTION]]
 
@@ -147,7 +159,7 @@ RATIONALE: Core Intervention state control law delivering bounded corrective ste
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-003
+  VALUE: LKA-STK-001
 
 [REQUIREMENT]
 UID: LKA-SYS-012
@@ -159,7 +171,7 @@ RATIONALE: Defines the outgoing IBD flow steeringTorqueReq at 10 ms cycle time f
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-003
+  VALUE: LKA-STK-001
 
 [REQUIREMENT]
 UID: LKA-SYS-013
@@ -171,7 +183,7 @@ RATIONALE: Ensures smooth steering wheel feel during entry while guaranteeing ra
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-003
+  VALUE: LKA-STK-008
 
 [REQUIREMENT]
 UID: LKA-SYS-014
@@ -212,7 +224,7 @@ RATIONALE: Alerts the driver at least 0.5 s before steering intervention starts 
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-002
+  VALUE: LKA-STK-003
 
 [REQUIREMENT]
 UID: LKA-SYS-017
@@ -225,6 +237,8 @@ VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
   VALUE: LKA-STK-005
+- TYPE: Parent
+  VALUE: LKA-STK-003
 
 [REQUIREMENT]
 UID: LKA-SYS-018
@@ -248,7 +262,7 @@ RATIONALE: Prevents nuisance warnings during intentional lane changes.
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-008
+  VALUE: LKA-STK-003
 
 [REQUIREMENT]
 UID: LKA-SYS-020
@@ -261,6 +275,8 @@ VERIFICATION: Demonstration
 RELATIONS:
 - TYPE: Parent
   VALUE: LKA-STK-005
+- TYPE: Parent
+  VALUE: LKA-STK-009
 
 [[/SECTION]]
 
@@ -277,7 +293,7 @@ RATIONALE: Realizes Off -> Standby transition in the LKA behaviour state machine
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-001
+  VALUE: LKA-STK-002
 
 [REQUIREMENT]
 UID: LKA-SYS-022
@@ -289,27 +305,63 @@ RATIONALE: Realizes Standby -> Active guard [speed > 60 km/h and lane valid] in 
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-008
+  VALUE: LKA-STK-001
 
 [REQUIREMENT]
 UID: LKA-SYS-023
-TITLE: Speed, Lane Loss, and Turn Signal Inhibition
+TITLE: Switch-Off Inhibition
 STATEMENT: >>>
-If lkaSwitchCmd is set to OFF, vehicleSpeed is at or below 60 km/h, laneValid becomes FALSE, or turnSignalStatus becomes active, then the SuperviseActivationAndOverride block shall inhibit Intervention and enforce 0.0 Nm steeringTorqueReq within 100 ms.
+If lkaSwitchCmd is OFF, then the SuperviseActivationAndOverride block shall inhibit Intervention with steeringTorqueReq at 0.0 Nm within 100 ms and maintain inhibition while the condition persists.
 <<<
-RATIONALE: Enforces all deactivation and inhibition guards in the LKA behaviour state machine.
+RATIONALE: The driver can disable assistance within the switch response time.
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-008
+  VALUE: LKA-STK-002
+
+[REQUIREMENT]
+UID: LKA-SYS-027
+TITLE: Low-Speed Inhibition
+STATEMENT: >>>
+If vehicleSpeed is at or below 60 km/h, then the SuperviseActivationAndOverride block shall inhibit Intervention with steeringTorqueReq at 0.0 Nm within 100 ms and maintain inhibition while the condition persists.
+<<<
+RATIONALE: Assistance is available only above the operating threshold in LKA-SYS-022. The original inhibition deadline is retained.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-STK-001
+
+[REQUIREMENT]
+UID: LKA-SYS-028
+TITLE: Lane Loss Inhibition
+STATEMENT: >>>
+If laneValid is FALSE, then the SuperviseActivationAndOverride block shall inhibit Intervention with steeringTorqueReq at 0.0 Nm within 100 ms and maintain inhibition while the condition persists.
+<<<
+RATIONALE: Loss of lane tracking requires zero requested torque. The original inhibition deadline is retained.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-STK-009
+
+[REQUIREMENT]
+UID: LKA-SYS-029
+TITLE: Turn Signal Inhibition
+STATEMENT: >>>
+If turnSignalStatus is active, then the SuperviseActivationAndOverride block shall inhibit Intervention with steeringTorqueReq at 0.0 Nm within 50 ms and maintain inhibition while the condition persists.
+<<<
+RATIONALE: The turn signal indicates driver intent and invokes the 50 ms override deadline in LKA-STK-004.
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-STK-004
 
 [REQUIREMENT]
 UID: LKA-SYS-024
 TITLE: Manual Steering Torque Override
 STATEMENT: >>>
-If measured driverHandwheelTorque exceeds 4.0 Nm during Intervention, then the SuperviseActivationAndOverride block shall transition lkaState out of Intervention and reduce steeringTorqueReq to 0.0 Nm within 50 ms.
+If the magnitude of driverHandwheelTorque exceeds 3.5 Nm during Intervention, then the SuperviseActivationAndOverride block shall exit Intervention with steeringTorqueReq at 0.0 Nm within 50 ms.
 <<<
-RATIONALE: Ensures the driver can immediately overpower and cancel LKA steering torque at any time.
+RATIONALE: The strict threshold applies in either direction. A magnitude of 3.7 Nm triggers override, whereas 3.5 Nm alone does not.
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
@@ -334,16 +386,14 @@ TITLE: SystemEndToEndPerformance
 
 [REQUIREMENT]
 UID: LKA-SYS-026
-TITLE: End-to-End Lane Departure to Steering Torque Latency Budget
+TITLE: End-to-End Corrective Torque Onset
 STATEMENT: >>>
-When a lane departure condition (predictedTLC < 0.50 s) occurs while LKA is Active, the LKA system shall deliver 90% of the commanded corrective steering torque at the steering actuator within 100 ms end-to-end.
+When predictedTLC falls below 0.50 s in Active with intervention permitted, the LKA system shall produce nonzero lane-inward corrective torque at the steering actuator within 100 ms if intervention remains permitted.
 <<<
-RATIONALE: Parent system timing budget decomposed across FrontCameraModule (35.0 ms), CAN-FD laneDataMsg (2.0 ms), LKADomainECU (10.0 ms), CAN-FD steeringTorqueCmd (1.5 ms), and EPSActuator (15.0 ms), totaling 63.5 ms with 36.5 ms margin.
+RATIONALE: Onset budget from threshold crossing to first nonzero actuator LKA torque, measured separately from driver torque. Original path envelope: FrontCameraModule 35 ms, CAN-FD laneDataMsg 2 ms, LKADomainECU 10 ms, CAN-FD steeringTorqueCmd 1.5 ms and EPSActuator 15 ms total 63.5 ms plus 36.5 ms margin. Exclude processing before threshold crossing from the onset measurement. LKA-SYS-013 limits activation to 5 Nm/s. From zero, 90% of a 3 Nm target takes at least 540 ms, so the 100 ms deadline measures onset only. Recheck component budgets against this measurement point.
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-STK-003
-- TYPE: Parent
-  VALUE: LKA-STK-009
+  VALUE: LKA-STK-001
 
 [[/SECTION]]
