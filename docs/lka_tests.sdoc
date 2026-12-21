@@ -1,0 +1,231 @@
+[DOCUMENT]
+TITLE: LKA System Test Specification
+UID: LKA-TESTS
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[TEXT]
+STATEMENT: >>>
+This document specifies the SYS.5 system test cases for the Lane Keeping Assist (LKA) vertical slice covering lane marking detection, Time to Line Crossing (TLC) evaluation, lane departure warning, corrective steering torque, manual steering override, and end-to-end latency.
+
+Each test case specifies its verification environment:
+- **MiL (Model-in-the-Loop):** Algorithm validation for TLC math, torque clamping, and state logic.
+- **SiL (Software-in-the-Loop):** Compiled C/Python domain controller logic with simulated CAN-FD bus frames.
+- **HiL (Hardware-in-the-Loop):** Real-time execution on the LKADomainECU connected to EPS and Cluster interfaces.
+<<<
+
+[[SECTION]]
+TITLE: Part 2 - Equivalence Class and Boundary Value Tests
+
+[TEST_CASE]
+UID: LKA-TC-001
+TITLE: Lane Detection Active Above Minimum Speed
+METHOD: EquivalenceClass
+PRECONDITION: LKA switch = ON, vehicle speed = 80.0 km/h, valid single lane marking with contrast ratio 2.5
+INPUT: vehicleSpeed = 80.0 km/h; contrastRatio = 2.5; lanePresent = TRUE
+EXPECTED: DetectLaneMarkings outputs laneValid = TRUE within 500 ms.
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-001
+
+[TEST_CASE]
+UID: LKA-TC-002
+TITLE: Speed Boundary Below Activation Threshold (59.9 km/h)
+METHOD: BoundaryValue
+PRECONDITION: LKA switch = ON, lane marking contrast ratio = 2.5, vehicle decelerating
+INPUT: vehicleSpeed = 59.9 km/h (resolution 0.1 km/h)
+EXPECTED: LKA remains in Standby; lane departure evaluation and corrective steering torque stay inactive (torqueReq = 0.0 Nm).
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-001
+
+[TEST_CASE]
+UID: LKA-TC-003
+TITLE: Speed Boundary Exactly At Threshold (60.0 km/h)
+METHOD: BoundaryValue
+PRECONDITION: LKA switch = ON, lane marking contrast ratio = 2.5
+INPUT: vehicleSpeed = 60.0 km/h (resolution 0.1 km/h)
+EXPECTED: LKA remains in Standby because condition requires speed strictly above 60.0 km/h (torqueReq = 0.0 Nm).
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-001
+
+[TEST_CASE]
+UID: LKA-TC-004
+TITLE: Speed Boundary Just Above Threshold (60.1 km/h)
+METHOD: BoundaryValue
+PRECONDITION: LKA switch = ON, lane marking contrast ratio = 2.5
+INPUT: vehicleSpeed = 60.1 km/h (resolution 0.1 km/h)
+EXPECTED: DetectLaneMarkings transitions to active tracking and outputs laneValid = TRUE within 500 ms.
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-001
+
+[TEST_CASE]
+UID: LKA-TC-005
+TITLE: Invalid Lane Input — Missing Contrast / Sensor Fault
+METHOD: EquivalenceClass
+PRECONDITION: LKA switch = ON, vehicle speed = 90.0 km/h
+INPUT: contrastRatio = 1.0 (below 1.5 minimum); cameraFaultFlag = TRUE
+EXPECTED: laneValid = FALSE within 120 ms; EvaluateLaneDeparture suspends TLC output; torqueReq = 0.0 Nm.
+ENVIRONMENT: HiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-001
+
+[TEST_CASE]
+UID: LKA-TC-006
+TITLE: TLC Update Rate Under Valid Lane Conditions
+METHOD: EquivalenceClass
+PRECONDITION: LKA = Active, vehicle speed = 100.0 km/h, laneValid = TRUE
+INPUT: Constant stream of laneGeometry at 25 Hz for 2.0 s
+EXPECTED: EvaluateLaneDeparture outputs predictedTLC at >= 50 Hz (at least 100 samples in 2.0 s, max interval <= 20 ms).
+ENVIRONMENT: MiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-006
+
+[TEST_CASE]
+UID: LKA-TC-007
+TITLE: TLC Calculation Accuracy on Curved Road
+METHOD: EquivalenceClass
+PRECONDITION: LKA = Active, vehicle speed = 90.0 km/h, laneValid = TRUE
+INPUT: lateralOffset = 0.25 m, lateralVelocity = 0.50 m/s, curvature = 0.002 1/m (radius 500 m)
+EXPECTED: predictedTLC matches analytical curved-path TLC within +/- 0.05 s.
+ENVIRONMENT: MiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-008
+
+[TEST_CASE]
+UID: LKA-TC-008
+TITLE: Corrective Steering Torque Magnitude & Direction (Valid Intervention)
+METHOD: EquivalenceClass
+PRECONDITION: LKA = Active, vehicle speed = 80.0 km/h, laneValid = TRUE, turnSignal = OFF
+INPUT: predictedTLC = 0.40 s, departureSide = LEFT
+EXPECTED: steeringTorqueReq > 0.0 Nm and <= 3.0 Nm toward RIGHT (lane interior) within 100 ms.
+ENVIRONMENT: HiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-011
+
+[TEST_CASE]
+UID: LKA-TC-009
+TITLE: Intervention TLC Boundary (0.49 s vs 0.50 s vs 0.51 s)
+METHOD: BoundaryValue
+PRECONDITION: LKA = Active, vehicle speed = 80.0 km/h, laneValid = TRUE, turnSignal = OFF
+INPUT: Step sequence predictedTLC = 0.51 s, then 0.50 s, then 0.49 s (resolution 0.01 s)
+EXPECTED: At 0.51 s and 0.50 s: torqueReq = 0.0 Nm. At 0.49 s: torqueReq > 0.0 Nm (<= 3.0 Nm) within 100 ms.
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-011
+
+[TEST_CASE]
+UID: LKA-TC-010
+TITLE: Departure Warning TLC Boundary (1.09 s vs 1.10 s vs 1.11 s)
+METHOD: BoundaryValue
+PRECONDITION: LKA = Active, vehicle speed = 80.0 km/h, laneValid = TRUE, turnSignal = OFF
+INPUT: Step sequence predictedTLC = 1.11 s, then 1.10 s, then 1.09 s (resolution 0.01 s)
+EXPECTED: At 1.11 s and 1.10 s: warningState = OFF. At 1.09 s: warningState = ON within 100 ms (ensuring >= 0.5 s lead time before steering at 0.5 s).
+ENVIRONMENT: HiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-016
+
+[TEST_CASE]
+UID: LKA-TC-011
+TITLE: Manual Driver Steering Override Boundary (3.5 Nm)
+METHOD: BoundaryValue
+PRECONDITION: LKA = Intervention, active steeringTorqueReq = 2.5 Nm
+INPUT: driverHandwheelTorque = 3.4 Nm, then 3.5 Nm, then 3.6 Nm (resolution 0.1 Nm)
+EXPECTED: At 3.4 Nm and 3.5 Nm: LKA stays in Intervention. At 3.6 Nm: LKA sets torqueReq = 0.0 Nm and exits Intervention within 50 ms.
+ENVIRONMENT: HiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-024
+
+[TEST_CASE]
+UID: LKA-TC-012
+TITLE: End-to-End Latency Budget Verification
+METHOD: EquivalenceClass
+PRECONDITION: LKA = Active, vehicle speed = 100.0 km/h, turnSignal = OFF
+INPUT: Inject step lane departure frame on FrontCameraModule yielding predictedTLC = 0.35 s
+EXPECTED: Elapsed time from camera image timestamp to EPSActuator torque command delivery is <= 100.0 ms (target <= 63.5 ms allocated).
+ENVIRONMENT: HiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-026
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Part 3 - Logical Scenario and Pairwise Testing
+
+[TEXT]
+STATEMENT: >>>
+**Functional Scenario:** A passenger car traveling on a multi-lane road drifts toward the left lane marking under varying speed, lighting, road curvature, and driver turn-signal conditions, testing whether LKA warns, intervenes, or stays inhibited as specified.
+
+**Logical Scenario Parameters (4 parameters x 3 classes = 81 combinations reduced to L9 = 9 rows):**
+- **Speed (km/h):** Low (50 km/h, below threshold), Mid (80 km/h, nominal), High (130 km/h, highway)
+- **Light / Visibility:** Day (high contrast), Dusk (medium contrast), Night-Glare (low contrast)
+- **Road Curvature:** Straight (R = inf), Gentle (R = 500 m), Tight (R = 200 m, below 250 m spec)
+- **Turn Signal:** Off, Left (same side as drift), Right (opposite side of drift)
+
+==  ===========  ===========  =========  ===========
+#   Speed        Light        Curvature  Turn Signal
+==  ===========  ===========  =========  ===========
+1   Low (50)     Day          Straight   Off
+2   Low (50)     Dusk         Gentle     Left
+3   Low (50)     Night-Glare  Tight      Right
+4   Mid (80)     Day          Gentle     Right
+5   Mid (80)     Dusk         Tight      Off
+6   Mid (80)     Night-Glare  Straight   Left
+7   High (130)   Day          Tight      Left
+8   High (130)   Dusk         Straight   Right
+9   High (130)   Night-Glare  Gentle     Off
+==  ===========  ===========  =========  ===========
+<<<
+
+[TEST_CASE]
+UID: LKA-TC-013
+TITLE: Pairwise Row 1 — Low Speed, Day, Straight, Signal Off
+METHOD: Pairwise
+PRECONDITION: LKA switch = ON, left drift simulated (predictedTLC = 0.40 s)
+INPUT: vehicleSpeed = 50.0 km/h, light = Day (contrast 2.8), curvature = 0.0 1/m (Straight), turnSignal = OFF
+EXPECTED: LKA remains in Standby; warningState = OFF; steeringTorqueReq = 0.0 Nm.
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-001
+
+[TEST_CASE]
+UID: LKA-TC-014
+TITLE: Pairwise Row 4 — Mid Speed, Day, Gentle Curve, Signal Right
+METHOD: Pairwise
+PRECONDITION: LKA switch = ON, left drift simulated (predictedTLC = 0.40 s)
+INPUT: vehicleSpeed = 80.0 km/h, light = Day (contrast 2.8), curvature = 0.002 1/m (R = 500 m), turnSignal = RIGHT
+EXPECTED: Because drift is LEFT and turnSignal is RIGHT, LKA warns (warningState = ON) and applies corrective torque > 0.0 Nm and <= 3.0 Nm toward RIGHT within 100 ms.
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-011
+
+[TEST_CASE]
+UID: LKA-TC-015
+TITLE: Pairwise Row 6 — Mid Speed, Night-Glare, Straight, Signal Left
+METHOD: Pairwise
+PRECONDITION: LKA switch = ON, left drift simulated (predictedTLC = 0.40 s)
+INPUT: vehicleSpeed = 80.0 km/h, light = Night-Glare (contrast 1.2), curvature = 0.0 1/m, turnSignal = LEFT
+EXPECTED: Warning and intervention are inhibited due to both turnSignal = LEFT and low contrast; warningState = OFF; steeringTorqueReq = 0.0 Nm.
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: LKA-SYS-016
+
+[[/SECTION]]

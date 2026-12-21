@@ -4,13 +4,18 @@ ELEMENTS:
   PROPERTIES:
     IS_COMPOSITE: True
   FIELDS:
-  - TITLE: MID
-    TYPE: String
-    REQUIRED: False
   - TITLE: UID
     TYPE: String
     REQUIRED: False
   - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+- TAG: TEXT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
     TYPE: String
     REQUIRED: True
 - TAG: REQUIREMENT
@@ -20,7 +25,7 @@ ELEMENTS:
     REQUIRED: True
   - TITLE: TITLE
     TYPE: String
-    REQUIRED: True
+    REQUIRED: False
   - TITLE: STATEMENT
     TYPE: String
     REQUIRED: True
@@ -32,4 +37,28 @@ ELEMENTS:
     REQUIRED: True
   RELATIONS:
   - TYPE: Parent
-  
+- TAG: TEST_CASE
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: METHOD
+    TYPE: SingleChoice(EquivalenceClass, BoundaryValue, Pairwise, Scenario)
+    REQUIRED: True
+  - TITLE: PRECONDITION
+    TYPE: String
+    REQUIRED: False
+  - TITLE: INPUT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: EXPECTED
+    TYPE: String
+    REQUIRED: True
+  - TITLE: ENVIRONMENT
+    TYPE: SingleChoice(MiL, SiL, HiL, Vehicle)
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent

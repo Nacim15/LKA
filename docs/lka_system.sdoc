@@ -218,9 +218,9 @@ TITLE: ManageDriverWarningAndHMI
 UID: LKA-SYS-016
 TITLE: Lane Departure Warning Activation
 STATEMENT: >>>
-While lkaState is Active or Intervention, turnSignalStatus is inactive, and predictedTLC is below 1.0 s, the ManageDriverWarningAndHMI block shall activate a visual and audible lane departure warning within 100 ms.
+While lkaState is Active or Intervention, turnSignalStatus is inactive, and predictedTLC is below 1.1 s, the ManageDriverWarningAndHMI block shall activate a visual and audible lane departure warning within 100 ms.
 <<<
-RATIONALE: Alerts the driver at least 0.5 s before steering intervention starts at TLC < 0.5 s.
+RATIONALE: Changed in Practical 5: previously used "predictedTLC is below 1.0 s", which with 100 ms latency left only 0.4 s before steering starts at TLC = 0.5 s. Triggering at TLC < 1.1 s guarantees at least 0.5 s warning lead time as required by LKA-STK-003.
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent

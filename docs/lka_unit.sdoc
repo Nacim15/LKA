@@ -25,9 +25,9 @@ RELATIONS:
 UID: LKA-UNIT-002
 TITLE: Compute Corrective Steering Torque Function
 STATEMENT: >>>
-The function compute_steering_torque(lka_state, predicted_tlc_s, departure_side, turn_signal_active, kp=1.5, max_torque_nm=3.0) shall return 0.0 if lka_state != "Intervention" or turn_signal_active or predicted_tlc_s >= 0.5 or departure_side == "NONE", otherwise compute magnitude = min(kp * (0.5 - max(predicted_tlc_s, 0.0)) / 0.5, max_torque_nm) and return +magnitude for "RIGHT" departure (steer left) or -magnitude for "LEFT" departure (steer right).
+The function compute_steering_torque(lka_state, predicted_tlc_s, departure_side, turn_signal_active, kp=4.0, max_torque_nm=3.0) shall return 0.0 if lka_state != "Intervention" or turn_signal_active or predicted_tlc_s >= 0.5 or departure_side == "NONE", otherwise compute magnitude = min(kp * (0.5 - max(predicted_tlc_s, 0.0)) / 0.5, max_torque_nm) and return +magnitude for "RIGHT" departure (steer left) or -magnitude for "LEFT" departure (steer right).
 <<<
-RATIONALE: Exact unit behavior for ComputeSteeringTorque allocated to LKADomainECU in LKA-SW-005, bounding torque within +/- 3.0 Nm per LKA-SYS-011.
+RATIONALE: Changed in Practical 5: previously used default kp=1.5, so magnitude never exceeded 1.5 Nm and the 3.0 Nm limit was never reached. Setting kp=4.0 allows the linear region to reach and saturate at max_torque_nm = 3.0 Nm per LKA-SYS-011.
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
@@ -41,14 +41,18 @@ TITLE: Supervise LKA State Transition Function
 STATEMENT: >>>
 The function update_lka_state(current_state, switch_on, speed_kmh, lane_valid, predicted_tlc_s, turn_signal_active, driver_torque_nm, fault_active) shall return "Fault" if fault_active and current_state != "Off", "Off" if not switch_on, "Standby" if speed_kmh <= 60.0 or not lane_valid, "Intervention" if predicted_tlc_s < 0.5 and not turn_signal_active and abs(driver_torque_nm) <= 3.5, and "Active" otherwise.
 <<<
-RATIONALE: Exact state transition logic for SuperviseActivationAndOverride allocated to LKADomainECU in LKA-SW-005, matching the LKA behaviour state machine and LKA-SYS-021 through LKA-SYS-025.
+RATIONALE: Changed in Practical 5: re-linked from LKA-SYS-023 to LKA-SYS-027, LKA-SYS-028, and LKA-SYS-029 after the inhibition split, and aligned with LKA-SYS-024 (3.5 Nm override). Exact state transition logic for SuperviseActivationAndOverride allocated to LKADomainECU in LKA-SW-005.
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
   VALUE: LKA-SW-005
 - TYPE: Parent
-  VALUE: LKA-SYS-023
-- TYPE: Parent
   VALUE: LKA-SYS-024
+- TYPE: Parent
+  VALUE: LKA-SYS-027
+- TYPE: Parent
+  VALUE: LKA-SYS-028
+- TYPE: Parent
+  VALUE: LKA-SYS-029
 
 [[/SECTION]]

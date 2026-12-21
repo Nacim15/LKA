@@ -72,11 +72,11 @@ TITLE: VehicleSpeedMsg E2E Protection
 STATEMENT: >>>
 The WheelSpeedSensorUnit shall protect every VehicleSpeedMsg CAN-FD frame with a 4-bit alive counter, 8-bit CRC checksum, and sensor plausibility quality flag.
 <<<
-RATIONALE: Prevents corrupted speed signals from falsely enabling LKA below 60 km/h.
+RATIONALE: Changed in Practical 5: re-linked from LKA-SYS-023 to LKA-SYS-027 (Low-Speed Inhibition) after the inhibition split. Prevents corrupted speed signals from falsely enabling LKA below 60 km/h.
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: LKA-SYS-023
+  VALUE: LKA-SYS-027
 
 [REQUIREMENT]
 UID: LKA-HW-005
@@ -103,13 +103,13 @@ TITLE: Turn Signal and Cockpit Switch Forwarding Latency
 STATEMENT: >>>
 The BodyGatewayECU shall forward LKA cockpit switch state and left/right turn signal status in VehicleSignalsMsg on CAN-FD at 50 Hz (every 20 ms) with end-to-end gateway routing delay below 5.0 ms.
 <<<
-RATIONALE: Ensures driver turn-signal inhibition and cockpit switch commands reach LKADomainECU within the 100 ms system budget.
+RATIONALE: Changed in Practical 5: re-linked from LKA-SYS-023 to LKA-SYS-029 (Turn Signal Inhibition) after the inhibition split. Ensures driver turn-signal inhibition and cockpit switch commands reach LKADomainECU within the 100 ms system budget.
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
   VALUE: LKA-SYS-021
 - TYPE: Parent
-  VALUE: LKA-SYS-023
+  VALUE: LKA-SYS-029
 
 [REQUIREMENT]
 UID: LKA-SW-003
@@ -193,11 +193,11 @@ TITLE: EPSActuator
 
 [REQUIREMENT]
 UID: LKA-HW-006
-TITLE: EPS Steering Torque Build-Up Response Time
+TITLE: EPS Steering Torque Onset Response Time
 STATEMENT: >>>
-When the EPSActuator receives a valid SteeringTorqueCmd on CAN-FD, it shall deliver 90% of the commanded assist torque at the steering column within 15.0 ms.
+When the EPSActuator receives a valid nonzero SteeringTorqueCmd on CAN-FD, it shall produce nonzero lane-inward assist torque at the steering column within 15.0 ms while respecting the 5.0 Nm/s activation ramp limit of LKA-SYS-013.
 <<<
-RATIONALE: Allocates 15.0 ms actuator share of the 100 ms budget (35.0 + 2.0 + 10.0 + 1.5 + 15.0 = 63.5 ms total, leaving 36.5 ms margin) derived from LKA-SYS-011 and LKA-SYS-026.
+RATIONALE: Changed in Practical 5: previously required "90% of the commanded assist torque at the steering column within 15.0 ms", which conflicted with the 5.0 Nm/s ramp limit in LKA-SYS-013 (where 90% of 3.0 Nm takes at least 540 ms). Aligned with LKA-SYS-026 onset measurement (35.0 + 2.0 + 10.0 + 1.5 + 15.0 = 63.5 ms total, leaving 36.5 ms margin).
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
